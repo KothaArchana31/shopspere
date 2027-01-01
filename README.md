@@ -2,6 +2,8 @@
 
 ShopSphere is a full-stack e-commerce web application built with the MERN stack (**MongoDB, Express.js, React.js, Node.js**). It focuses on clean layered backend architecture, feature-based frontend organization, strict server-side validation, and atomic inventory handling without overengineering or unnecessary modules.
 
+> **Demo Walkthrough Video:** [Watch ShopSphere Demo on Google Drive](https://drive.google.com/file/d/1f66eIgLOK5OxZ_wACpeQurJmekdfDI7U/view)
+
 ---
 
 ## Problem Statement
@@ -247,6 +249,8 @@ npm --prefix client run build
 ---
 
 ## Screenshots & Demo
+
+**Demo Video:** [Watch ShopSphere Walkthrough (Google Drive)](https://drive.google.com/file/d/1f66eIgLOK5OxZ_wACpeQurJmekdfDI7U/view)
 
 ### Storefront (Search, Filter & Product Catalog)
 ![Storefront](docs/screenshots/storefront.png)
