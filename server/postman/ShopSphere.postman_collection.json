@@ -6,8 +6,8 @@
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:5000/api" },
-    { "key": "adminEmail", "value": "admin@shopsphere.dev" },
-    { "key": "adminPassword", "value": "ChangeMe123" },
+    { "key": "adminEmail", "value": "admin@gmail.com" },
+    { "key": "adminPassword", "value": "admin@123" },
     { "key": "customerEmail", "value": "" },
     { "key": "customerToken", "value": "" },
     { "key": "adminToken", "value": "" },

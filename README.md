@@ -10,29 +10,17 @@ Small online storefronts need a reliable core workflow—browsing and filtering 
 
 ---
 
-## Features
+## Features & User Workflows
 
-### Authentication & Authorization
-- Customer registration and login with `bcrypt` password hashing and stateless JWT authentication.
-- Role-based access control (`customer` and `admin`) enforced on both API middleware and React Router guards.
-- Client-side registration cannot self-assign `admin` privileges (unknown fields are stripped by Zod).
-- Logout clears the local JWT session and shopping cart.
+### Customer Workflow
+1. **Authentication:** Register a customer account (`/register`), log in (`/login`) with JWT session persistence, and log out safely (clears session & cart). Registration strips any client-supplied `role` field so users cannot self-promote to `admin`.
+2. **Browse & Discover:** View paginated products (`/`), search by product name (case-insensitive, regex-escaped), filter by category, and open individual product detail pages (`/products/:id`) with live stock counts.
+3. **Shopping Cart:** Add items to cart with stock-capped quantity selectors, update quantities or remove items on `/cart`, and inspect live item counts and subtotals (persisted in `localStorage` via Zustand).
+4. **Cash on Delivery Checkout & Orders:** Enter validated shipping details on `/checkout`, place a Cash on Delivery (COD) order, view paginated order history (`/orders`), and inspect individual order details (`/orders/:id`).
 
-### Products & Catalog
-- Public product listing with case-insensitive partial name search, category filter, and server-side pagination.
-- Individual product detail view with live stock availability.
-- Admin CRUD (`create`, `update`, `delete`) for products with Zod validation.
-
-### Shopping Cart
-- Add, update quantity, and remove items in a Zustand store persisted to `localStorage`.
-- Stock-aware quantity controls and live subtotal calculation.
-- Final prices and stock availability are always re-verified on the backend at checkout.
-
-### Orders & Admin Management
-- Shipping address form and Cash on Delivery (COD) checkout.
-- Server-side price lookup, total calculation, and atomic stock decrement to prevent overselling.
-- Customer order history (paginated) and individual order detail view.
-- Admin order management with status filter (`pending`, `processing`, `shipped`, `delivered`, `cancelled`) and status updates (cancelling an order automatically restores stock; `delivered` and `cancelled` are final).
+### Admin Workflow (`role: 'admin'`)
+1. **Manage Products (`/admin/products`):** Create new products (`/admin/products/new`), edit existing products (`/admin/products/:id/edit`), and delete products with confirmation.
+2. **Manage Orders (`/admin/orders`):** View all customer orders, filter orders by status (`pending`, `processing`, `shipped`, `delivered`, `cancelled`), and update order statuses. Cancelling an order automatically restores product stock; `delivered` and `cancelled` orders are final.
 
 ---
 
@@ -42,29 +30,32 @@ Small online storefronts need a reliable core workflow—browsing and filtering 
 | --- | --- |
 | **Frontend** | React 19, Vite, Tailwind CSS v4, React Router DOM v7, Axios, Zustand |
 | **Backend** | Node.js, Express 5, Mongoose, JSON Web Tokens (`jsonwebtoken`), `bcrypt`, Zod, CORS, dotenv |
-| **Database** | MongoDB (Users, Products, Orders collections) |
+| **Database** | MongoDB (3 collections: `users`, `products`, `orders`) |
 | **Testing & Tooling** | Jest, Supertest, `mongodb-memory-server`, Postman collection, ESLint, Prettier |
 
 ---
 
-## Architecture Explanation
+## Application Architecture
 
 ### Backend (`server/`) – Layered Architecture
 Requests flow strictly through separated layers (`routes → controllers → services → models`):
 - **`config/`**: Loads and validates environment variables (`env.js`) and manages Mongoose connection lifecycle (`database.js`).
-- **`models/`**: Three Mongoose schemas (`User`, `Product`, `Order`) with timestamps, validation, references, and indexes tailored to query patterns (`{ category, createdAt }`, `{ user, createdAt }`, `{ status, createdAt }`).
-- **`validators/`**: Zod schemas validating request bodies and query parameters before controllers run.
+- **`models/`**: Three focused Mongoose schemas with timestamps, validation, references, and query-aligned indexes:
+  - **`User`**: `name`, `email` (unique index), `password` (`select: false`, `bcrypt`-hashed via pre-save hook), `role` (`customer` | `admin`).
+  - **`Product`**: `name`, `description`, `price`, `category`, `image`, `stock` (integer ≥ 0), indexed on `{ category, createdAt }`, `{ createdAt }`, and `{ name }`.
+  - **`Order`**: `user` (ref `User`), `items` (snapshot of `product`, `name`, `image`, `price`, `quantity`), `shippingAddress`, `totalAmount`, `status`, indexed on `{ user, createdAt }` and `{ status, createdAt }`.
+- **`validators/`**: Zod schemas validating request bodies and query parameters before controllers execute.
 - **`middleware/`**: `protect` and `authorize` for JWT + role checks, `validate` and `validateObjectId` for input sanitization, and centralized `notFound` + `errorHandler` for consistent JSON error envelopes.
 - **`controllers/`**: Thin HTTP adapters that forward validated inputs to services and format `{ success, message, data }` responses.
-- **`services/`**: All business logic and MongoDB operations—including atomic `findOneAndUpdate` stock reservation with compensating rollback on error, and order total calculation from authoritative DB prices.
+- **`services/`**: All business logic and database operations—including server-side price lookup, total calculation, and atomic `findOneAndUpdate` stock reservation with compensating rollback on failure.
 - **`utils/`**: Reusable helpers (`ApiError`, `asyncHandler`/`sendSuccess`, regex escaping + pagination metadata, and database seed script).
 
 ### Frontend (`client/`) – Feature-Based Architecture
 Data flows cleanly from API to UI (`api → features/hooks/store → components/pages`):
-- **`api/axios.js`**: Preconfigured Axios instance with a request interceptor that attaches the JWT and a response interceptor that clears expired sessions on `401`.
+- **`api/axios.js`**: Preconfigured Axios instance with a request interceptor that attaches the Bearer JWT and a response interceptor that clears expired sessions on `401`.
 - **`store/`**: Zustand stores (`authStore` and `cartStore`) limited strictly to shared client state persisted in `localStorage`.
-- **`features/`**: Domain-grouped service functions and UI modules (`auth`, `products`, `cart`, `orders`).
-- **`components/`**: Reusable UI primitives (`common/`), navbar shell (`layout/`), and product presentation (`products/`).
+- **`features/`**: Domain-grouped API service functions and feature UI components (`auth`, `products`, `cart`, `orders`).
+- **`components/`**: Reusable UI primitives (`common/`), navbar/layout shell (`layout/`), and product cards/grid (`products/`).
 - **`hooks/`**: `useFetch` (race-condition-safe async fetching) and `useLogout`.
 - **`routes/` & `pages/`**: `ProtectedRoute` / `GuestRoute` wrappers and route-level pages for storefront, cart/checkout, customer orders, and admin management.
 
@@ -124,36 +115,45 @@ shopsphere/
 
 ---
 
-## Installation Instructions
+## Installation & Setup Instructions
 
 ### Prerequisites
 - **Node.js** `20.19+`
-- **npm**
-- **MongoDB** (local MongoDB Server or MongoDB Atlas connection string; MongoDB Compass can be used to inspect data)
+- **npm** *(on Windows PowerShell, use `npm.cmd` if script execution policy restricts `npm.ps1`)*
+- **MongoDB** (local MongoDB Server or MongoDB Atlas connection string; MongoDB Compass can be used to inspect collections)
 
-### 1. Install dependencies
+### 1. Clone and install dependencies
 ```bash
+git clone <your-repo-url>
+cd shopsphere
 npm --prefix server install
 npm --prefix client install
 ```
 
 ### 2. Configure environment variables
-Create `server/.env` and `client/.env.local` based on `.env.example` (see the next section).
+Create `server/.env` and `client/.env.local` using the template in [`.env.example`](.env.example).
 
-### 3. Seed the admin account & starter products (optional)
+### 3. Seed the admin account & starter products
 ```bash
 npm --prefix server run seed
 ```
 This creates or promotes the admin user defined by `ADMIN_EMAIL` / `ADMIN_PASSWORD` and inserts 8 sample products if the `products` collection is empty.
 
-### 4. Run in development
-In two separate terminals:
+Default seeded admin login (from `.env.example`):
+- **Email:** `admin@gmail.com`
+- **Password:** `admin@123`
+
+### 4. Run the application
+Start backend and frontend in two separate terminals:
 ```bash
+# Terminal 1 – API server (http://localhost:5000/api)
 npm --prefix server run dev
+
+# Terminal 2 – React frontend (http://localhost:5173)
 npm --prefix client run dev
 ```
-- API server: `http://localhost:5000/api`
-- Frontend app: `http://localhost:5173`
+
+*(Note: Both customers and admins sign in from the shared `/login` page. Logging in as an admin reveals **Manage Products** and **Manage Orders** in the top navigation bar.)*
 
 ---
 
@@ -171,8 +171,8 @@ Copy values from [`.env.example`](.env.example) without committing real secrets.
 | `JWT_SECRET` | Secret key used to sign JWTs | `replace-with-a-long-random-string` |
 | `JWT_EXPIRES_IN` | Token expiration duration | `1d` |
 | `ADMIN_NAME` | Seeded admin display name (`npm run seed`) | `Store Admin` |
-| `ADMIN_EMAIL` | Seeded admin email (`npm run seed`) | `admin@shopsphere.dev` |
-| `ADMIN_PASSWORD` | Seeded admin password (`npm run seed`) | `ChangeMe123` |
+| `ADMIN_EMAIL` | Seeded admin email (`npm run seed`) | `admin@gmail.com` |
+| `ADMIN_PASSWORD` | Seeded admin password (`npm run seed`) | `admin@123` |
 
 ### Frontend (`client/.env.local`)
 | Variable | Description | Example |
@@ -243,6 +243,26 @@ npm --prefix client run build
 1. Ensure MongoDB is running, `server/.env` is configured, and run `npm --prefix server run seed` + `npm --prefix server run dev`.
 2. Import [`server/postman/ShopSphere.postman_collection.json`](server/postman/ShopSphere.postman_collection.json) into Postman.
 3. Run the collection using Postman's **Collection Runner** in order (`Health` → `1. Auth` → `2. Protected routes` → `3. Products (admin)` → `4. Products (public)` → `5. Orders` → `6. Admin orders` → `7. Authorization checks` → `8. Cleanup`). Built-in test scripts automatically capture tokens/IDs and assert status codes and response payloads.
+
+---
+
+## Screenshots & Demo
+
+*Add screenshots in `docs/screenshots/` and link them here before final submission:*
+- Storefront (Search, Filter & Product Grid)
+- Product Details & Shopping Cart
+- Checkout & Order History
+- Admin Manage Products & Manage Orders
+
+---
+
+## AI Development Experience (Code0)
+
+*Document 3–5 specific tasks performed with the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) (how Code0 helped, what you independently verified, and the final outcome).*
+
+1. **Task 1:** ...
+2. **Task 2:** ...
+3. **Task 3:** ...
 
 ---
 
