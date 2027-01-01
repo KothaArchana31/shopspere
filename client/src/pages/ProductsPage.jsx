@@ -80,7 +80,11 @@ function ProductsPage() {
       )}
 
       {products.length > 0 && (
-        <div className={loading ? 'opacity-60 transition-opacity' : ''}>
+        <div
+          className={`rounded-2xl border border-slate-300/70 bg-slate-200/65 p-5 shadow-inner transition-opacity ${
+            loading ? 'opacity-60' : ''
+          }`}
+        >
           <ProductGrid products={products} />
           <Pagination
             page={data.pagination.page}
