@@ -4,6 +4,16 @@ beforeAll(h.setupDatabase);
 afterEach(h.clearDatabase);
 afterAll(h.teardownDatabase);
 
+describe('Health', () => {
+  it('returns a successful health check', async () => {
+    const res = await h.api().get('/api/health');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.status).toBe('ok');
+  });
+});
+
 describe('Auth: register and login', () => {
   const credentials = { name: 'John Doe', email: 'John@Example.com', password: 'Secret123' };
 

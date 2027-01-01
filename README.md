@@ -228,7 +228,7 @@ Runs all 10 required workflows without modifying your local database:
 npm --prefix server test
 ```
 Test suites in `server/tests/`:
-- `auth.test.js`: Registration, role tampering prevention, duplicate email (`409`), validation (`400`), login, and protected routes (`401`).
+- `auth.test.js`: Health endpoint (`GET /api/health`), registration, role tampering prevention, duplicate email (`409`), validation (`400`), login, and protected routes (`401`).
 - `product.test.js`: Admin create/update/delete, search (including safe regex escaping), category filter, pagination, and RBAC checks (`401`/`403`).
 - `order.test.js`: Server-side total calculation (ignoring client prices), duplicate line merging, stock decrement, insufficient stock (`409`), missing product (`404`), shipping validation, user isolation, admin listing/status updates, and stock restoration on cancellation.
 
@@ -273,11 +273,27 @@ npm --prefix client run build
 
 ## AI Development Experience (Code0)
 
-*Document 3–5 specific tasks performed with the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) (how Code0 helped, what you independently verified, and the final outcome).*
+The [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) (`frigga.code0`) was used inside VS Code across four targeted engineering tasks:
 
-1. **Task 1:** ...
-2. **Task 2:** ...
-3. **Task 3:** ...
+1. **Order Concurrency & Stock Rollback Analysis (`server/src/services/order.service.js`)**
+   - **How Code0 helped:** Traced `createOrder`, `reserveStock`, and `restoreStock` to distinguish the upfront `buildOrderLines` check (for friendly validation feedback) from the authoritative per-line atomic `findOneAndUpdate` (`stock: { $gte: quantity }`) guard and compensating `bulkWrite` `$inc` rollback. Also surfaced the limitation that sequential compensating updates are not full ACID transactions if a failure occurs mid-compensation.
+   - **Independently verified:** Inspected [order.service.js](server/src/services/order.service.js) and verified the stock reservation, duplicate line merging, and cancellation rollback behavior against [order.test.js](server/tests/order.test.js).
+   - **Final outcome:** Confirmed zero-overselling behavior and documented the single-node MongoDB compensating-update trade-off accurately.
+
+2. **Jest & In-Memory MongoDB Setup Explanation (`server/tests/helpers.js`)**
+   - **How Code0 helped:** Separated the two configuration options in `setupDatabase()`: `binary: { version: '7.0.14' }` pins `mongodb-memory-server` to a stable LTS binary instead of its `8.3.16` default, while `runtimeAdapters: { os }` avoids `mongodb` v7's dynamic `import('os')` call, which fails inside Jest's CommonJS VM context without a dynamic-import callback.
+   - **Independently verified:** Reviewed [helpers.js](server/tests/helpers.js) and executed the full Jest suite (`npm.cmd --prefix server test`) to confirm all test suites connect and pass reliably.
+   - **Final outcome:** Clear understanding of the test harness configuration and stable integration test runs across all suites.
+
+3. **Authentication & RBAC Security Audit (`auth.validator.js`, `auth.js`, `product.routes.js`)**
+   - **How Code0 helped:** Audited registration validation, JWT verification middleware, and admin product route protection for privilege escalation risks. Confirmed Zod strips unknown `role` properties during registration, `protect` reloads the user record from MongoDB on every request instead of trusting token claims alone, and `authorize('admin')` enforces admin-only writes.
+   - **Independently verified:** Checked [auth.validator.js](server/src/validators/auth.validator.js), [auth.js](server/src/middleware/auth.js), and [product.routes.js](server/src/routes/product.routes.js), along with automated RBAC tests (`401`/`403`) in [product.test.js](server/tests/product.test.js).
+   - **Final outcome:** Confirmed no privilege-escalation paths exist on public registration or product management endpoints.
+
+4. **Health Check Integration Test Implementation (`server/tests/auth.test.js`)**
+   - **How Code0 helped:** Added an integration test verifying `GET /api/health` returns HTTP `200` with `{ success: true, data: { status: 'ok' } }`, and handled the Windows PowerShell `npm.ps1` execution policy error by executing `npm.cmd` cleanly.
+   - **Independently verified:** Reviewed the diff in [auth.test.js](server/tests/auth.test.js) and ran the full server test suite (`npm.cmd --prefix server test`) and linter (`npm.cmd --prefix server run lint`).
+   - **Final outcome:** All 3 test suites (30 tests total) and ESLint checks pass with zero errors.
 
 ---
 
