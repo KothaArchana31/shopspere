@@ -35,10 +35,27 @@ function ProductsPage() {
   };
 
   const products = data?.products ?? [];
+  const total = data?.pagination?.total;
 
   return (
-    <section>
-      <h1 className="mb-6 text-2xl font-bold">Products</h1>
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 px-6 py-7 text-white shadow-sm">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            ShopSphere Catalog
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Explore Products</h1>
+          <p className="mt-1 text-sm text-slate-300">
+            Browse curated items with instant search, category filtering, and Cash on Delivery.
+          </p>
+        </div>
+        {typeof total === 'number' && (
+          <span className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium text-indigo-100">
+            {total} {total === 1 ? 'product' : 'products'} available
+          </span>
+        )}
+      </div>
+
       <ProductFilters
         key={search}
         search={search}
