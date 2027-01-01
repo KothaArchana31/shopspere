@@ -23,20 +23,23 @@ function ProductFilters({ search, category, onChange }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 flex flex-col gap-3 sm:flex-row">
+    <form
+      onSubmit={handleSubmit}
+      className="mb-6 flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs sm:flex-row"
+    >
       <input
         type="search"
         value={searchInput}
         onChange={(event) => setSearchInput(event.target.value)}
         placeholder="Search products..."
         aria-label="Search products"
-        className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
+        className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20"
       />
       <select
         value={category}
         onChange={(event) => onChange({ search: searchInput.trim(), category: event.target.value })}
         aria-label="Filter by category"
-        className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+        className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20"
       >
         <option value="">All categories</option>
         {(categories ?? []).map((name) => (

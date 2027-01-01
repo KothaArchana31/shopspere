@@ -7,17 +7,27 @@ function ProductCard({ product }) {
   return (
     <Link
       to={`/products/${product._id}`}
-      className="group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
     >
-      <ProductImage src={product.image} alt={product.name} className="aspect-square w-full" />
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <span className="text-xs uppercase tracking-wide text-slate-400">
+      <ProductImage
+        src={product.image}
+        alt={product.name}
+        className="aspect-square w-full bg-slate-100"
+      />
+      <div className="flex flex-1 flex-col gap-1.5 p-4">
+        <span className="w-fit rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-700">
           {capitalize(product.category)}
         </span>
-        <h3 className="font-medium text-slate-900 group-hover:underline">{product.name}</h3>
+        <h3 className="font-semibold text-slate-900 group-hover:text-indigo-600">{product.name}</h3>
         <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="font-semibold">{formatCurrency(product.price)}</span>
-          <span className={`text-xs ${outOfStock ? 'text-red-600' : 'text-green-700'}`}>
+          <span className="text-base font-bold text-slate-900">
+            {formatCurrency(product.price)}
+          </span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+              outOfStock ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'
+            }`}
+          >
             {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
           </span>
         </div>
