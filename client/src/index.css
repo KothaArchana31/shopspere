@@ -4,6 +4,7 @@
   html,
   body {
     background-color: #0f172a;
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
+    overflow-x: clip;
   }
 }
