@@ -248,11 +248,26 @@ npm --prefix client run build
 
 ## Screenshots & Demo
 
-*Add screenshots in `docs/screenshots/` and link them here before final submission:*
-- Storefront (Search, Filter & Product Grid)
-- Product Details & Shopping Cart
-- Checkout & Order History
-- Admin Manage Products & Manage Orders
+### Storefront (Search, Filter & Product Catalog)
+![Storefront](docs/screenshots/storefront.png)
+
+### Product Details
+![Product Details](docs/screenshots/product-details.png)
+
+### Shopping Cart
+![Shopping Cart](docs/screenshots/cart.png)
+
+### Checkout (Cash on Delivery)
+![Checkout](docs/screenshots/checkout.png)
+
+### Order Confirmation & Details
+![Order Confirmation](docs/screenshots/order-confirmation.png)
+
+### Admin – Manage Products
+![Admin Manage Products](docs/screenshots/admin-products.png)
+
+### Admin – Manage Orders
+![Admin Manage Orders](docs/screenshots/admin-orders.png)
 
 ---
 
