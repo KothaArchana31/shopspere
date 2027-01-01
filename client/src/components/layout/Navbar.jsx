@@ -18,7 +18,7 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900 shadow-sm">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-400" />
           <span>
