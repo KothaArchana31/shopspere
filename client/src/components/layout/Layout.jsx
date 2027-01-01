@@ -3,7 +3,7 @@ import Navbar from './Navbar';
 
 function Layout() {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-slate-200 via-indigo-100/60 to-sky-100/70 text-slate-900 antialiased">
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-slate-300 via-indigo-200/75 to-sky-200/75 text-slate-900 antialiased">
       <Navbar />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />

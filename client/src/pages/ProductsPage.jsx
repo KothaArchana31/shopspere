@@ -81,7 +81,7 @@ function ProductsPage() {
 
       {products.length > 0 && (
         <div
-          className={`rounded-2xl border border-slate-300/70 bg-slate-200/65 p-5 shadow-inner transition-opacity ${
+          className={`rounded-2xl border border-indigo-300/60 bg-slate-900/10 p-6 shadow-inner transition-opacity ${
             loading ? 'opacity-60' : ''
           }`}
         >
